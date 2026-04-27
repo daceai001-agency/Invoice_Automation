@@ -118,3 +118,38 @@ def test_attachable_parses():
     assert a.filename == "test.pdf"
     assert a.content_type == "application/pdf"
     assert a.attached_entity == ("Bill", "100")
+
+
+def test_extracted_invoice_basic():
+    from invoice_automation.models import ExtractedInvoice
+    from datetime import date
+    from decimal import Decimal
+    e = ExtractedInvoice(
+        vendor_name="Acme Co",
+        invoice_number="INV-001",
+        invoice_date=date(2026, 4, 27),
+        total_amount=Decimal("123.45"),
+    )
+    assert e.vendor_name == "Acme Co"
+    assert e.currency == "USD"  # default
+    assert e.confidence == 1.0  # default
+    assert e.due_date is None
+    assert e.description is None
+
+def test_extracted_invoice_round_trip_json():
+    from invoice_automation.models import ExtractedInvoice
+    from datetime import date
+    from decimal import Decimal
+    e = ExtractedInvoice(
+        vendor_name="Acme",
+        invoice_number="123",
+        invoice_date=date(2026, 1, 1),
+        due_date=date(2026, 2, 1),
+        total_amount=Decimal("99.99"),
+        currency="EUR",
+        description="Stuff",
+        confidence=0.85,
+    )
+    blob = e.model_dump_json()
+    restored = ExtractedInvoice.model_validate_json(blob)
+    assert restored == e

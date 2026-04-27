@@ -9,6 +9,7 @@ dependencies = [
     "pydantic>=2.6",
     "pydantic-settings>=2.2",
     "Pillow>=10",
+    "openai>=1.50",
 ]
 
 [project.optional-dependencies]
