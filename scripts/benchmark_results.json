@@ -1,0 +1,354 @@
+{
+  "summary": {
+    "n_attempted": 20,
+    "n_succeeded": 15,
+    "n_errors": 5,
+    "errors": [
+      "batch1-0196.jpg: RateLimitError(\"Error code: 429 - {'error': {'message': 'Rate limit reached for gpt-4o-mini in organization org-RUTHS0Ps7rba4yaRyAZJBtod on tokens per min (TPM): Limit 200000, Used 200000, Requested 1005. Please try again in 301ms. Visit https://platform.openai.com/account/rate-limits to learn more.', 'type': 'tokens', 'param': None, 'code': 'rate_limit_exceeded'}}\")",
+      "batch1-0132.jpg: RateLimitError(\"Error code: 429 - {'error': {'message': 'Rate limit reached for gpt-4o-mini in organization org-RUTHS0Ps7rba4yaRyAZJBtod on tokens per min (TPM): Limit 200000, Used 200000, Requested 1005. Please try again in 301ms. Visit https://platform.openai.com/account/rate-limits to learn more.', 'type': 'tokens', 'param': None, 'code': 'rate_limit_exceeded'}}\")",
+      "batch1-0210.jpg: RateLimitError(\"Error code: 429 - {'error': {'message': 'Rate limit reached for gpt-4o-mini in organization org-RUTHS0Ps7rba4yaRyAZJBtod on tokens per min (TPM): Limit 200000, Used 200000, Requested 1005. Please try again in 301ms. Visit https://platform.openai.com/account/rate-limits to learn more.', 'type': 'tokens', 'param': None, 'code': 'rate_limit_exceeded'}}\")",
+      "batch1-0020.jpg: RateLimitError(\"Error code: 429 - {'error': {'message': 'Rate limit reached for gpt-4o-mini in organization org-RUTHS0Ps7rba4yaRyAZJBtod on tokens per min (TPM): Limit 200000, Used 200000, Requested 1005. Please try again in 301ms. Visit https://platform.openai.com/account/rate-limits to learn more.', 'type': 'tokens', 'param': None, 'code': 'rate_limit_exceeded'}}\")",
+      "batch1-0300.jpg: RateLimitError(\"Error code: 429 - {'error': {'message': 'Rate limit reached for gpt-4o-mini in organization org-RUTHS0Ps7rba4yaRyAZJBtod on tokens per min (TPM): Limit 200000, Used 200000, Requested 1005. Please try again in 301ms. Visit https://platform.openai.com/account/rate-limits to learn more.', 'type': 'tokens', 'param': None, 'code': 'rate_limit_exceeded'}}\")"
+    ],
+    "field_accuracy": {
+      "vendor_name": "15/15 (100.0%)",
+      "invoice_number": "15/15 (100.0%)",
+      "invoice_date": "12/15 (80.0%)",
+      "total_amount": "12/15 (80.0%)"
+    },
+    "avg_seconds_per_invoice": 3.19,
+    "model": "gpt-4o-mini"
+  },
+  "rows": [
+    {
+      "filename": "batch1-0494.jpg",
+      "ground_truth": {
+        "vendor_name": "Nguyen-Roach",
+        "invoice_number": "84652373",
+        "invoice_date": "2021-02-23",
+        "total_amount": "232.95"
+      },
+      "predicted": {
+        "vendor_name": "Nguyen-Roach",
+        "invoice_number": "84652373",
+        "invoice_date": "2021-02-23",
+        "total_amount": "232.95"
+      },
+      "elapsed_seconds": 4.95,
+      "match": {
+        "vendor_name": true,
+        "invoice_number": true,
+        "invoice_date": true,
+        "total_amount": true
+      }
+    },
+    {
+      "filename": "batch1-0489.jpg",
+      "ground_truth": {
+        "vendor_name": "Scott-Howard",
+        "invoice_number": "37451664",
+        "invoice_date": "2020-06-11",
+        "total_amount": "153.92"
+      },
+      "predicted": {
+        "vendor_name": "Scott-Howard",
+        "invoice_number": "37451664",
+        "invoice_date": "2020-06-11",
+        "total_amount": "153.92"
+      },
+      "elapsed_seconds": 4.26,
+      "match": {
+        "vendor_name": true,
+        "invoice_number": true,
+        "invoice_date": true,
+        "total_amount": true
+      }
+    },
+    {
+      "filename": "batch1-0499.jpg",
+      "ground_truth": {
+        "vendor_name": "Bailey, Murray and Lewis",
+        "invoice_number": "40108666",
+        "invoice_date": "2020-02-07",
+        "total_amount": "498.21"
+      },
+      "predicted": {
+        "vendor_name": "Bailey, Murray and Lewis",
+        "invoice_number": "40108666",
+        "invoice_date": "2020-02-07",
+        "total_amount": "498.21"
+      },
+      "elapsed_seconds": 3.79,
+      "match": {
+        "vendor_name": true,
+        "invoice_number": true,
+        "invoice_date": true,
+        "total_amount": true
+      }
+    },
+    {
+      "filename": "batch1-0497.jpg",
+      "ground_truth": {
+        "vendor_name": "Merritt, Williams and Young",
+        "invoice_number": "73285932",
+        "invoice_date": "2017-07-25",
+        "total_amount": "677.47"
+      },
+      "predicted": {
+        "vendor_name": "Merritt, Williams and Young",
+        "invoice_number": "73285932",
+        "invoice_date": "2017-07-25",
+        "total_amount": "677.47"
+      },
+      "elapsed_seconds": 2.59,
+      "match": {
+        "vendor_name": true,
+        "invoice_number": true,
+        "invoice_date": true,
+        "total_amount": true
+      }
+    },
+    {
+      "filename": "batch1-0081.jpg",
+      "ground_truth": {
+        "vendor_name": "Fernandez Ltd",
+        "invoice_number": "15288019",
+        "invoice_date": "2014-09-07",
+        "total_amount": "1.71"
+      },
+      "predicted": {
+        "vendor_name": "Fernandez Ltd",
+        "invoice_number": "15288019",
+        "invoice_date": "2014-07-09",
+        "total_amount": "1.71"
+      },
+      "elapsed_seconds": 2.48,
+      "match": {
+        "vendor_name": true,
+        "invoice_number": true,
+        "invoice_date": false,
+        "total_amount": true
+      }
+    },
+    {
+      "filename": "batch1-0105.jpg",
+      "ground_truth": {
+        "vendor_name": "Adams PLC",
+        "invoice_number": "57290992",
+        "invoice_date": "2011-10-03",
+        "total_amount": "0"
+      },
+      "predicted": {
+        "vendor_name": "Adams PLC",
+        "invoice_number": "57290992",
+        "invoice_date": "2011-03-10",
+        "total_amount": "70577.35"
+      },
+      "elapsed_seconds": 2.78,
+      "match": {
+        "vendor_name": true,
+        "invoice_number": true,
+        "invoice_date": false,
+        "total_amount": false
+      }
+    },
+    {
+      "filename": "batch1-0019.jpg",
+      "ground_truth": {
+        "vendor_name": "Lozano, Wang and Smith",
+        "invoice_number": "56908352",
+        "invoice_date": "2015-01-11",
+        "total_amount": "188.11"
+      },
+      "predicted": {
+        "vendor_name": "Lozano, Wang and Smith",
+        "invoice_number": "56908352",
+        "invoice_date": "2015-11-01",
+        "total_amount": "188.11"
+      },
+      "elapsed_seconds": 2.3,
+      "match": {
+        "vendor_name": true,
+        "invoice_number": true,
+        "invoice_date": false,
+        "total_amount": true
+      }
+    },
+    {
+      "filename": "batch1-0108.jpg",
+      "ground_truth": {
+        "vendor_name": "Jackson Ltd",
+        "invoice_number": "20012449",
+        "invoice_date": "2013-04-22",
+        "total_amount": "360.58"
+      },
+      "predicted": {
+        "vendor_name": "Jackson Ltd",
+        "invoice_number": "20012449",
+        "invoice_date": "2013-04-22",
+        "total_amount": "360.58"
+      },
+      "elapsed_seconds": 2.24,
+      "match": {
+        "vendor_name": true,
+        "invoice_number": true,
+        "invoice_date": true,
+        "total_amount": true
+      }
+    },
+    {
+      "filename": "batch1-0087.jpg",
+      "ground_truth": {
+        "vendor_name": "Chase, Green and Bailey",
+        "invoice_number": "87734908",
+        "invoice_date": "2019-12-19",
+        "total_amount": "6.58"
+      },
+      "predicted": {
+        "vendor_name": "Chase, Green and Bailey",
+        "invoice_number": "87734908",
+        "invoice_date": "2019-12-19",
+        "total_amount": "6.58"
+      },
+      "elapsed_seconds": 2.88,
+      "match": {
+        "vendor_name": true,
+        "invoice_number": true,
+        "invoice_date": true,
+        "total_amount": true
+      }
+    },
+    {
+      "filename": "batch1-0151.jpg",
+      "ground_truth": {
+        "vendor_name": "Archer, Davis and Hudson",
+        "invoice_number": "92059706",
+        "invoice_date": "2017-04-28",
+        "total_amount": "0"
+      },
+      "predicted": {
+        "vendor_name": "Archer, Davis and Hudson",
+        "invoice_number": "92059706",
+        "invoice_date": "2017-04-28",
+        "total_amount": "3838.87"
+      },
+      "elapsed_seconds": 3.11,
+      "match": {
+        "vendor_name": true,
+        "invoice_number": true,
+        "invoice_date": true,
+        "total_amount": false
+      }
+    },
+    {
+      "filename": "batch1-0187.jpg",
+      "ground_truth": {
+        "vendor_name": "Bishop, Kelley and Wright",
+        "invoice_number": "72591450",
+        "invoice_date": "2012-05-13",
+        "total_amount": "0"
+      },
+      "predicted": {
+        "vendor_name": "Bishop, Kelley and Wright",
+        "invoice_number": "72591450",
+        "invoice_date": "2012-05-13",
+        "total_amount": "5283.18"
+      },
+      "elapsed_seconds": 4.36,
+      "match": {
+        "vendor_name": true,
+        "invoice_number": true,
+        "invoice_date": true,
+        "total_amount": false
+      }
+    },
+    {
+      "filename": "batch1-0039.jpg",
+      "ground_truth": {
+        "vendor_name": "Cruz-Carter",
+        "invoice_number": "35593328",
+        "invoice_date": "2011-06-08",
+        "total_amount": "3004.96"
+      },
+      "predicted": {
+        "vendor_name": "Cruz-Carter",
+        "invoice_number": "35593328",
+        "invoice_date": "2011-06-08",
+        "total_amount": "3004.96"
+      },
+      "elapsed_seconds": 2.33,
+      "match": {
+        "vendor_name": true,
+        "invoice_number": true,
+        "invoice_date": true,
+        "total_amount": true
+      }
+    },
+    {
+      "filename": "batch1-0490.jpg",
+      "ground_truth": {
+        "vendor_name": "Reed and Sons",
+        "invoice_number": "32135544",
+        "invoice_date": "2014-08-16",
+        "total_amount": "689.19"
+      },
+      "predicted": {
+        "vendor_name": "Reed and Sons",
+        "invoice_number": "32135544",
+        "invoice_date": "2014-08-16",
+        "total_amount": "689.19"
+      },
+      "elapsed_seconds": 3.61,
+      "match": {
+        "vendor_name": true,
+        "invoice_number": true,
+        "invoice_date": true,
+        "total_amount": true
+      }
+    },
+    {
+      "filename": "batch1-0276.jpg",
+      "ground_truth": {
+        "vendor_name": "Lyons Inc",
+        "invoice_number": "25210895",
+        "invoice_date": "2019-05-14",
+        "total_amount": "89.06"
+      },
+      "predicted": {
+        "vendor_name": "Lyons Inc",
+        "invoice_number": "25210895",
+        "invoice_date": "2019-05-14",
+        "total_amount": "89.06"
+      },
+      "elapsed_seconds": 3.22,
+      "match": {
+        "vendor_name": true,
+        "invoice_number": true,
+        "invoice_date": true,
+        "total_amount": true
+      }
+    },
+    {
+      "filename": "batch1-0158.jpg",
+      "ground_truth": {
+        "vendor_name": "Kane-Morgan",
+        "invoice_number": "49565075",
+        "invoice_date": "2019-10-28",
+        "total_amount": "96.73"
+      },
+      "predicted": {
+        "vendor_name": "Kane-Morgan",
+        "invoice_number": "49565075",
+        "invoice_date": "2019-10-28",
+        "total_amount": "96.73"
+      },
+      "elapsed_seconds": 2.99,
+      "match": {
+        "vendor_name": true,
+        "invoice_number": true,
+        "invoice_date": true,
+        "total_amount": true
+      }
+    }
+  ]
+}
