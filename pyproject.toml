@@ -27,5 +27,5 @@ packages = ["src/invoice_automation"]
 
 [tool.pytest.ini_options]
 markers = ["integration: hits real QBO sandbox (auto-skip if .qbo_tokens.json missing)"]
-addopts = "-m 'not integration'"
+addopts = ["-m", "not integration"]
 testpaths = ["tests"]
