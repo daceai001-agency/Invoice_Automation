@@ -1,5 +1,6 @@
 # tests/test_qbo_client.py
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone, timedelta, date
+from decimal import Decimal
 from pathlib import Path
 import json
 import pytest
@@ -242,3 +243,75 @@ def test_find_or_create_creates_when_missing(config, storage_with_fresh_tokens):
     )
     v = QBOClient(config, storage_with_fresh_tokens).find_or_create_vendor("New")
     assert v.id == "200"
+
+
+# ---------------------------------------------------------------------------
+# Task 12: list_expense_accounts, create_bill, get_bill, list_unpaid_bills
+# ---------------------------------------------------------------------------
+
+@responses.activate
+def test_list_expense_accounts(config, storage_with_fresh_tokens):
+    responses.add(
+        responses.GET,
+        "https://sandbox-quickbooks.api.intuit.com/v3/company/RID/query",
+        json={"QueryResponse": {"Account": [
+            {"Id": "60", "SyncToken": "0", "Name": "Office Supplies", "AccountType": "Expense", "Active": True},
+            {"Id": "61", "SyncToken": "0", "Name": "Travel", "AccountType": "Expense", "Active": True},
+        ]}},
+        status=200,
+    )
+    accounts = QBOClient(config, storage_with_fresh_tokens).list_expense_accounts()
+    assert [a.name for a in accounts] == ["Office Supplies", "Travel"]
+
+@responses.activate
+def test_create_bill_posts_correct_body(config, storage_with_fresh_tokens):
+    responses.add(
+        responses.POST,
+        "https://sandbox-quickbooks.api.intuit.com/v3/company/RID/bill",
+        json={"Bill": {
+            "Id": "100", "SyncToken": "0",
+            "VendorRef": {"value": "50"}, "TxnDate": "2026-04-27",
+            "TotalAmt": 123.45, "Balance": 123.45,
+            "Line": [{"Amount": 123.45, "DetailType": "AccountBasedExpenseLineDetail",
+                      "Description": "x",
+                      "AccountBasedExpenseLineDetail": {"AccountRef": {"value": "60"}}}],
+        }},
+        status=200,
+    )
+    bill = QBOClient(config, storage_with_fresh_tokens).create_bill(
+        vendor_id="50", account_id="60", total_amount=Decimal("123.45"),
+        txn_date=date(2026, 4, 27), line_description="x",
+    )
+    assert bill.id == "100"
+    body = json.loads(responses.calls[0].request.body)
+    assert body["VendorRef"]["value"] == "50"
+    assert body["TxnDate"] == "2026-04-27"
+    assert body["CurrencyRef"]["value"] == "USD"
+    assert body["Line"][0]["Amount"] == "123.45"
+    assert body["Line"][0]["AccountBasedExpenseLineDetail"]["AccountRef"]["value"] == "60"
+
+@responses.activate
+def test_get_bill(config, storage_with_fresh_tokens):
+    responses.add(
+        responses.GET,
+        "https://sandbox-quickbooks.api.intuit.com/v3/company/RID/bill/100",
+        json={"Bill": {"Id": "100", "SyncToken": "0", "VendorRef": {"value": "50"},
+                       "TxnDate": "2026-04-27", "TotalAmt": 123.45, "Balance": 123.45, "Line": []}},
+        status=200,
+    )
+    b = QBOClient(config, storage_with_fresh_tokens).get_bill("100")
+    assert b.id == "100"
+
+@responses.activate
+def test_list_unpaid_bills(config, storage_with_fresh_tokens):
+    responses.add(
+        responses.GET,
+        "https://sandbox-quickbooks.api.intuit.com/v3/company/RID/query",
+        json={"QueryResponse": {"Bill": [
+            {"Id": "100", "SyncToken": "0", "VendorRef": {"value": "50"}, "TxnDate": "2026-04-27",
+             "TotalAmt": 100, "Balance": 100, "Line": []},
+        ]}},
+        status=200,
+    )
+    bills = QBOClient(config, storage_with_fresh_tokens).list_unpaid_bills()
+    assert len(bills) == 1 and bills[0].balance == Decimal("100")

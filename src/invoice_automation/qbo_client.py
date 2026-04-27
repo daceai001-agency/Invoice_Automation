@@ -133,3 +133,42 @@ class QBOClient:
     def find_or_create_vendor(self, display_name: str, primary_email: str | None = None) -> Vendor:
         existing = self.find_vendor(display_name)
         return existing if existing is not None else self.create_vendor(display_name, primary_email=primary_email)
+
+    # ------------------------------------------------------------------
+    # Task 12: list_expense_accounts, create_bill, get_bill, list_unpaid_bills
+    # ------------------------------------------------------------------
+
+    def list_expense_accounts(self) -> list[Account]:
+        qql = "select * from Account where AccountType = 'Expense' and Active = true"
+        body = self._query(qql)
+        rows = body.get("QueryResponse", {}).get("Account", [])
+        return [Account.model_validate(r) for r in rows]
+
+    def create_bill(
+        self,
+        *,
+        vendor_id: str,
+        account_id: str,
+        total_amount: Decimal,
+        txn_date: date,
+        line_description: str,
+        currency_ref: str = "USD",
+        private_note: str | None = None,
+    ) -> Bill:
+        payload = Bill.to_create_payload(
+            vendor_id=vendor_id, account_id=account_id, total_amount=total_amount,
+            txn_date=txn_date, line_description=line_description, currency_ref=currency_ref,
+            private_note=private_note,
+        )
+        body = self._request("POST", "bill", json=payload)
+        return Bill.model_validate(body["Bill"])
+
+    def get_bill(self, bill_id: str) -> Bill:
+        body = self._request("GET", f"bill/{bill_id}")
+        return Bill.model_validate(body["Bill"])
+
+    def list_unpaid_bills(self) -> list[Bill]:
+        qql = "select * from Bill where Balance > '0'"
+        body = self._query(qql)
+        rows = body.get("QueryResponse", {}).get("Bill", [])
+        return [Bill.model_validate(r) for r in rows]
