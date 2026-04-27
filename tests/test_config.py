@@ -23,6 +23,7 @@ def test_production_api_base(monkeypatch):
     assert cfg.api_base == "https://quickbooks.api.intuit.com"
 
 def test_missing_required_raises(monkeypatch):
-    monkeypatch.delenv("QBO_SANDBOX_CLIENT_ID", raising=False)
+    for var in ("QBO_SANDBOX_CLIENT_ID", "QBO_SANDBOX_CLIENT_SECRET", "QBO_SANDBOX_REALM_ID"):
+        monkeypatch.delenv(var, raising=False)
     with pytest.raises(ValidationError):
         QBOConfig(_env_file=None)

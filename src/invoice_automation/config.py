@@ -20,6 +20,7 @@ class QBOConfig(BaseSettings):
     realm_id: str
     redirect_uri: str = "http://localhost:8000/callback"
     minor_version: int = 75
+    # NB: explicit alias bypasses env_prefix — QBO_ENVIRONMENT (not QBO_SANDBOX_ENVIRONMENT)
     environment: Literal["sandbox", "production"] = Field(
         default="sandbox", validation_alias="QBO_ENVIRONMENT"
     )
