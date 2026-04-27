@@ -8,6 +8,7 @@ from pydantic import SecretStr
 from invoice_automation.config import QBOConfig
 from invoice_automation.tokens import TokenBundle, FileTokenStorage
 from invoice_automation.qbo_client import QBOClient
+from invoice_automation.exceptions import QBOAuthError
 
 
 @pytest.fixture
@@ -48,3 +49,84 @@ def test_request_builds_url_headers_and_minorversion(config, storage_with_fresh_
     assert call.request.headers["Authorization"] == "Bearer ACCESS_TOK"
     assert call.request.headers["Accept"] == "application/json"
     assert "minorversion=75" in call.request.url
+
+
+@responses.activate
+def test_request_refreshes_on_401_and_retries(config, storage_with_fresh_tokens):
+    # First GET fails 401; refresh succeeds; retry succeeds
+    responses.add(
+        responses.GET,
+        "https://sandbox-quickbooks.api.intuit.com/v3/company/RID/companyinfo/RID",
+        status=401,
+    )
+    responses.add(
+        responses.POST,
+        "https://oauth.platform.intuit.com/oauth2/v1/tokens/bearer",
+        json={
+            "access_token": "NEW_ACCESS",
+            "refresh_token": "NEW_REFRESH",
+            "expires_in": 3600,
+            "x_refresh_token_expires_in": 8726400,
+        },
+        status=200,
+    )
+    responses.add(
+        responses.GET,
+        "https://sandbox-quickbooks.api.intuit.com/v3/company/RID/companyinfo/RID",
+        json={"CompanyInfo": {"Id": "RID", "SyncToken": "0", "CompanyName": "OK"}},
+        status=200,
+    )
+    client = QBOClient(config, storage_with_fresh_tokens)
+    body = client._request("GET", "companyinfo/RID")
+    assert body["CompanyInfo"]["CompanyName"] == "OK"
+
+    # Verify retry used new bearer
+    retry_call = responses.calls[2]
+    assert retry_call.request.headers["Authorization"] == "Bearer NEW_ACCESS"
+
+    # Verify storage was updated
+    reloaded = storage_with_fresh_tokens.load()
+    assert reloaded.access_token == "NEW_ACCESS"
+    assert reloaded.refresh_token == "NEW_REFRESH"
+
+@responses.activate
+def test_request_raises_when_refresh_fails(config, storage_with_fresh_tokens):
+    responses.add(
+        responses.GET,
+        "https://sandbox-quickbooks.api.intuit.com/v3/company/RID/companyinfo/RID",
+        status=401,
+    )
+    responses.add(
+        responses.POST,
+        "https://oauth.platform.intuit.com/oauth2/v1/tokens/bearer",
+        json={"error": "invalid_grant"},
+        status=400,
+    )
+    client = QBOClient(config, storage_with_fresh_tokens)
+    with pytest.raises(QBOAuthError):
+        client._request("GET", "companyinfo/RID")
+
+@responses.activate
+def test_request_does_not_loop_on_repeated_401(config, storage_with_fresh_tokens):
+    responses.add(
+        responses.GET,
+        "https://sandbox-quickbooks.api.intuit.com/v3/company/RID/companyinfo/RID",
+        status=401,
+    )
+    responses.add(
+        responses.POST,
+        "https://oauth.platform.intuit.com/oauth2/v1/tokens/bearer",
+        json={
+            "access_token": "NEW", "refresh_token": "NEWR",
+            "expires_in": 3600, "x_refresh_token_expires_in": 8726400,
+        },
+        status=200,
+    )
+    responses.add(
+        responses.GET,
+        "https://sandbox-quickbooks.api.intuit.com/v3/company/RID/companyinfo/RID",
+        status=401,
+    )
+    client = QBOClient(config, storage_with_fresh_tokens)
+    with pytest.raises(QBOAuthError):
+        client._request("GET", "companyinfo/RID")

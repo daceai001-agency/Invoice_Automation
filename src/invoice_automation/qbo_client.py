@@ -1,7 +1,7 @@
 # src/invoice_automation/qbo_client.py
 from __future__ import annotations
 import requests
-from invoice_automation.config import QBOConfig
+from invoice_automation.config import QBOConfig, TOKEN_URL
 from invoice_automation.tokens import TokenStorage, TokenBundle
 from invoice_automation.exceptions import (
     QBOError, QBOAuthError, QBONotFoundError, QBOValidationError,
@@ -23,6 +23,29 @@ class QBOClient:
             raise QBOAuthError("No tokens stored — run scripts/authorize.py first")
         self._session = session or requests.Session()
 
+    def _refresh_access_token(self) -> None:
+        assert self._tokens is not None
+        resp = self._session.post(
+            TOKEN_URL,
+            data={"grant_type": "refresh_token", "refresh_token": self._tokens.refresh_token},
+            auth=(self._config.client_id, self._config.client_secret.get_secret_value()),
+            headers={"Accept": "application/json"},
+            timeout=30,
+        )
+        if resp.status_code != 200:
+            body = None
+            try:
+                body = resp.json()
+            except ValueError:
+                body = resp.text
+            raise QBOAuthError(
+                "Refresh token exchange failed — re-run scripts/authorize.py",
+                status_code=resp.status_code, response_body=body,
+            )
+        new_bundle = TokenBundle.from_token_response(resp.json(), realm_id=self._tokens.realm_id)
+        self._token_storage.save(new_bundle)
+        self._tokens = new_bundle
+
     def _request(self, method: str, path: str, *, _retry: bool = False, **kwargs) -> dict:
         assert self._tokens is not None
         url = f"{self._config.api_base}/v3/company/{self._tokens.realm_id}/{path}"
@@ -34,9 +57,20 @@ class QBOClient:
 
         resp = self._session.request(method, url, params=params, headers=headers, **kwargs)
 
+        if resp.status_code == 401:
+            if _retry:
+                raise QBOAuthError(
+                    "Still 401 after token refresh — re-run scripts/authorize.py",
+                    status_code=401,
+                )
+            self._refresh_access_token()
+            # Recurse with retry flag, dropping the stale Authorization header so the
+            # new one (built from the freshly-saved self._tokens) is used.
+            fresh_headers = {k: v for k, v in headers.items() if k != "Authorization"}
+            return self._request(method, path, _retry=True, params=params, headers=fresh_headers, **kwargs)
+
         if resp.status_code in (200, 201):
             return resp.json()
-        # 401 handling deferred to Task 9 — for now treat as generic error
         body = None
         try:
             body = resp.json()
