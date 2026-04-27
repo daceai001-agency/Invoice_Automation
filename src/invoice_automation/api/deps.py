@@ -28,3 +28,25 @@ def get_extractor():
     from invoice_automation.extraction import OpenAIExtractor
 
     return OpenAIExtractor(OpenAIConfig())
+
+
+@lru_cache(maxsize=1)
+def get_audit_log():
+    """Return a single AuditLog instance writing to data/events.jsonl."""
+    from invoice_automation.audit import AuditLog
+
+    project_root = Path(__file__).resolve().parents[4]
+    return AuditLog(project_root / "data" / "events.jsonl")
+
+
+@lru_cache(maxsize=1)
+def get_approval_store():
+    """Return a single ApprovalStore instance backed by data/ JSON files."""
+    from invoice_automation.approvals import ApprovalStore
+
+    project_root = Path(__file__).resolve().parents[4]
+    data_dir = project_root / "data"
+    return ApprovalStore(
+        approvers_path=data_dir / "approvers.json",
+        requests_path=data_dir / "approvals.json",
+    )

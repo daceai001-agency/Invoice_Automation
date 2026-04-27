@@ -6,7 +6,7 @@ from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from invoice_automation.api.deps import get_extractor
+from invoice_automation.api.deps import get_extractor, get_audit_log
 from invoice_automation.api.schemas import ExtractedFields, ExtractResponse
 
 router = APIRouter(prefix="/api")
@@ -24,8 +24,17 @@ def _find_jpg(filename: str) -> Path:
 
 
 @router.post("/extract/{filename}", response_model=ExtractResponse)
-def extract_invoice(filename: str, extractor=Depends(get_extractor)):
+def extract_invoice(
+    filename: str,
+    extractor=Depends(get_extractor),
+    audit_log=Depends(get_audit_log),
+):
     """Extract structured invoice fields from the named JPG via OpenAI."""
+    # Log "received" event only if it hasn't been logged yet (idempotent)
+    existing = audit_log.for_invoice(filename)
+    if not any(e.stage == "received" for e in existing):
+        audit_log.append(invoice_filename=filename, stage="received")
+
     jpg_path = _find_jpg(filename)
     image_bytes = jpg_path.read_bytes()
 
@@ -43,4 +52,14 @@ def extract_invoice(filename: str, extractor=Depends(get_extractor)):
         description=result.description,
         confidence=result.confidence,
     )
+
+    # Log "extracted" event with extraction metadata
+    audit_log.append(
+        invoice_filename=filename,
+        stage="extracted",
+        model="openai",
+        confidence=result.confidence,
+        elapsed_seconds=elapsed,
+    )
+
     return ExtractResponse(filename=filename, extracted=extracted, elapsed_seconds=elapsed)
