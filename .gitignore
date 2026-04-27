@@ -1,0 +1,27 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+**/kaggle.json
+.qbo_tokens.json
+
+# Sample dataset (1.14 GB download, regenerate via `kaggle datasets download ...`)
+samples/invoices/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp

@@ -1,0 +1,31 @@
+[project]
+name = "invoice-automation"
+version = "0.1.0"
+description = "Automated invoice ingestion → QBO posting pipeline"
+requires-python = ">=3.12"
+dependencies = [
+    "requests>=2.31",
+    "python-dotenv>=1.0",
+    "pydantic>=2.6",
+    "pydantic-settings>=2.2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "pytest-mock>=3.12",
+    "responses>=0.25",
+    "ruff>=0.4",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/invoice_automation"]
+
+[tool.pytest.ini_options]
+markers = ["integration: hits real QBO sandbox (auto-skip if .qbo_tokens.json missing)"]
+addopts = "-m 'not integration'"
+testpaths = ["tests"]
