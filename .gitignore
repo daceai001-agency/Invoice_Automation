@@ -25,3 +25,9 @@ dist/
 .idea/
 .vscode/
 *.swp
+
+# Next.js / Node
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/.env.local
