@@ -192,3 +192,53 @@ def test_find_vendor_escapes_single_quotes(config, storage_with_fresh_tokens):
     QBOClient(config, storage_with_fresh_tokens).find_vendor("O'Brien")
     # Doubled single-quote in query (URL-encoded as %27%27)
     assert "O%27%27Brien" in responses.calls[0].request.url
+
+
+# ---------------------------------------------------------------------------
+# Task 11: create_vendor + find_or_create_vendor
+# ---------------------------------------------------------------------------
+
+@responses.activate
+def test_create_vendor_posts_correct_body(config, storage_with_fresh_tokens):
+    responses.add(
+        responses.POST,
+        "https://sandbox-quickbooks.api.intuit.com/v3/company/RID/vendor",
+        json={"Vendor": {"Id": "100", "SyncToken": "0", "DisplayName": "Acme",
+                         "PrimaryEmailAddr": {"Address": "a@b.com"}, "Active": True}},
+        status=200,
+    )
+    v = QBOClient(config, storage_with_fresh_tokens).create_vendor("Acme", primary_email="a@b.com")
+    assert v.id == "100"
+    body = json.loads(responses.calls[0].request.body)
+    assert body == {"DisplayName": "Acme", "PrimaryEmailAddr": {"Address": "a@b.com"}}
+
+@responses.activate
+def test_find_or_create_returns_existing(config, storage_with_fresh_tokens):
+    responses.add(
+        responses.GET,
+        "https://sandbox-quickbooks.api.intuit.com/v3/company/RID/query",
+        json={"QueryResponse": {"Vendor": [{"Id": "5", "SyncToken": "0", "DisplayName": "Acme", "Active": True}]}},
+        status=200,
+    )
+    v = QBOClient(config, storage_with_fresh_tokens).find_or_create_vendor("Acme")
+    assert v.id == "5"
+    # No POST should have happened
+    posts = [c for c in responses.calls if c.request.method == "POST"]
+    assert len(posts) == 0
+
+@responses.activate
+def test_find_or_create_creates_when_missing(config, storage_with_fresh_tokens):
+    responses.add(
+        responses.GET,
+        "https://sandbox-quickbooks.api.intuit.com/v3/company/RID/query",
+        json={"QueryResponse": {}},
+        status=200,
+    )
+    responses.add(
+        responses.POST,
+        "https://sandbox-quickbooks.api.intuit.com/v3/company/RID/vendor",
+        json={"Vendor": {"Id": "200", "SyncToken": "0", "DisplayName": "New", "Active": True}},
+        status=200,
+    )
+    v = QBOClient(config, storage_with_fresh_tokens).find_or_create_vendor("New")
+    assert v.id == "200"

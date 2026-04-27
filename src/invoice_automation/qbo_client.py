@@ -120,3 +120,16 @@ class QBOClient:
         body = self._query(qql)
         rows = body.get("QueryResponse", {}).get("Vendor", [])
         return Vendor.model_validate(rows[0]) if rows else None
+
+    # ------------------------------------------------------------------
+    # Task 11: create_vendor + find_or_create_vendor
+    # ------------------------------------------------------------------
+
+    def create_vendor(self, display_name: str, primary_email: str | None = None) -> Vendor:
+        payload = Vendor(display_name=display_name, primary_email=primary_email).to_create_payload()
+        body = self._request("POST", "vendor", json=payload)
+        return Vendor.model_validate(body["Vendor"])
+
+    def find_or_create_vendor(self, display_name: str, primary_email: str | None = None) -> Vendor:
+        existing = self.find_vendor(display_name)
+        return existing if existing is not None else self.create_vendor(display_name, primary_email=primary_email)
