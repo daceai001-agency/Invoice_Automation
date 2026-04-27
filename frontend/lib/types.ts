@@ -88,3 +88,79 @@ export type InvoiceStatus =
   | "EXTRACTED"
   | "POSTED"
   | "REVIEW";
+
+// ─── /api/audit ──────────────────────────────────────────────────────────────
+
+export type AuditEvent = {
+  stage: string;
+  timestamp: string;
+  details: Record<string, unknown>;
+};
+
+export type AuditTrail = {
+  invoice_filename: string;
+  events: AuditEvent[];
+};
+
+// ─── /api/archive ─────────────────────────────────────────────────────────────
+
+export type ArchiveFile = {
+  invoice_number: string;
+  filename: string;
+  size: number;
+  sha1: string;
+  path: string;
+};
+
+// Nested: year → month → vendor → files[]
+export type ArchiveTree = Record<string, Record<string, Record<string, ArchiveFile[]>>>;
+
+// ─── /api/approvals ───────────────────────────────────────────────────────────
+
+export type Approver = {
+  name: string;
+  email: string;
+  projects: string[];
+};
+
+export type ApprovalRequest = {
+  request_id: string;
+  invoice_filename: string;
+  bill_id: string;
+  vendor_name: string;
+  total_amount: string;
+  approver_email: string;
+  approver_name: string;
+  sent_at: string;
+  status: "pending" | "approved" | "rejected";
+  decided_at: string | null;
+  decision_note: string | null;
+};
+
+// ─── /api/payments ────────────────────────────────────────────────────────────
+
+export type PaymentBill = {
+  bill_id: string;
+  vendor_name: string;
+  vendor_id: string | null;
+  total_amount: string;
+  currency: string;
+  txn_date: string;
+  due_date: string | null;
+  approved_by: string;
+  approved_at: string;
+};
+
+export type PaymentSchedule = {
+  next_run_date: string;
+  days_until_next_run: number;
+  bills: PaymentBill[];
+  total_amount: string;
+};
+
+export type PaymentSubmitResponse = {
+  submitted: boolean;
+  batch_id: string;
+  bill_count: number;
+  total_amount: string;
+};

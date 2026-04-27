@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { fetchInbox, fetchPostedBills } from "@/lib/api";
 import { Header } from "@/components/Header";
+import { NavLinks } from "@/components/NavLinks";
 import { StatBlock } from "@/components/StatBlock";
 import { HairlineRule } from "@/components/HairlineRule";
 import { DoubleRule } from "@/components/DoubleRule";
@@ -31,16 +32,22 @@ function isToday(dateStr: string): boolean {
 
 // ─── Data fetching ────────────────────────────────────────────────────────────
 
+const BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8001/api";
+
 async function getDashboardData(): Promise<{
   invoices: InvoiceListItem[];
   total: number;
   postedBills: PostedBill[];
+  pendingApprovals: number;
   error: string | null;
 }> {
   try {
-    const [inboxData, postedData] = await Promise.allSettled([
+    const [inboxData, postedData, approvalsData] = await Promise.allSettled([
       fetchInbox(50),
       fetchPostedBills(),
+      fetch(`${BASE}/approvals?status=pending`, { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : { requests: [] }))
+        .then((d: { requests: unknown[] }) => d.requests?.length ?? 0),
     ]);
 
     const invoices =
@@ -49,13 +56,16 @@ async function getDashboardData(): Promise<{
       inboxData.status === "fulfilled" ? inboxData.value.total : 0;
     const postedBills =
       postedData.status === "fulfilled" ? postedData.value.bills : [];
+    const pendingApprovals =
+      approvalsData.status === "fulfilled" ? (approvalsData.value as number) : 0;
 
-    return { invoices, total, postedBills, error: null };
+    return { invoices, total, postedBills, pendingApprovals, error: null };
   } catch (err) {
     return {
       invoices: [],
       total: 0,
       postedBills: [],
+      pendingApprovals: 0,
       error: err instanceof Error ? err.message : "Unknown error",
     };
   }
@@ -64,7 +74,7 @@ async function getDashboardData(): Promise<{
 // ─── Dashboard ────────────────────────────────────────────────────────────────
 
 export default async function DashboardPage() {
-  const { invoices, total, postedBills, error } = await getDashboardData();
+  const { invoices, total, postedBills, pendingApprovals, error } = await getDashboardData();
 
   const today = new Date();
   const dateLabel = formatDateLabel(today);
@@ -80,6 +90,9 @@ export default async function DashboardPage() {
   return (
     <div style={{ maxWidth: 1100, margin: "0 auto", padding: "0 1.5rem" }}>
       <Header dateLabel={dateLabel} />
+
+      {/* ─── Nav links ───────────────────────────────────────────────── */}
+      <NavLinks />
 
       {/* ─── Stats row ────────────────────────────────────────────────── */}
       <section
@@ -104,6 +117,11 @@ export default async function DashboardPage() {
           label="Total Posted"
           value={error ? "—" : postedBills.length}
           sublabel="via this pipeline"
+        />
+        <StatBlock
+          label="Awaiting Approval"
+          value={error ? "—" : pendingApprovals}
+          sublabel="pending decision"
         />
       </section>
 

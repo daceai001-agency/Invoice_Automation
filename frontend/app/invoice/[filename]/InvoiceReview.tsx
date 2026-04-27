@@ -8,6 +8,7 @@ import { RubberStamp } from "@/components/RubberStamp";
 import { FieldRow } from "@/components/FieldRow";
 import { HairlineRule } from "@/components/HairlineRule";
 import { DoubleRule } from "@/components/DoubleRule";
+import { AuditTimeline } from "@/components/AuditTimeline";
 import { getInvoiceImageUrl, extractInvoice, postInvoice } from "@/lib/api";
 import type { ExtractedFields, PostResponse } from "@/lib/types";
 
@@ -521,6 +522,14 @@ export function InvoiceReview({ filename }: InvoiceReviewProps) {
           }
         }
       `}</style>
+
+      {/* ─── Audit trail ─────────────────────────────────────────────────── */}
+      <div style={{ padding: "0 0.5rem" }}>
+        <AuditTimeline
+          filename={filename}
+          sandboxUrl={postResult?.sandbox_url}
+        />
+      </div>
 
       {/* Bottom spacer */}
       <DoubleRule className="my-8" />

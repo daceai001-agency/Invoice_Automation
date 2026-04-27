@@ -7,6 +7,12 @@ import type {
   AccountListResponse,
   VendorListResponse,
   ExtractedFields,
+  AuditTrail,
+  ArchiveTree,
+  ApprovalRequest,
+  Approver,
+  PaymentSchedule,
+  PaymentSubmitResponse,
 } from "./types";
 
 const BASE =
@@ -89,4 +95,78 @@ export async function fetchExpenseAccounts(): Promise<AccountListResponse> {
 export async function fetchVendors(): Promise<VendorListResponse> {
   const res = await fetch(`${BASE}/qbo/vendors`, { cache: "no-store" });
   return handleResponse<VendorListResponse>(res);
+}
+
+// ─── Audit trail ──────────────────────────────────────────────────────────────
+
+export async function fetchAuditTrail(filename: string): Promise<AuditTrail> {
+  const res = await fetch(`${BASE}/audit/${encodeURIComponent(filename)}`, {
+    cache: "no-store",
+  });
+  return handleResponse<AuditTrail>(res);
+}
+
+// ─── Archive ─────────────────────────────────────────────────────────────────
+
+export async function fetchArchive(): Promise<{ tree: ArchiveTree }> {
+  const res = await fetch(`${BASE}/archive`, { cache: "no-store" });
+  return handleResponse<{ tree: ArchiveTree }>(res);
+}
+
+export function archiveFileUrl(path: string): string {
+  return `${BASE}/archive/file/${path}`;
+}
+
+// ─── Approvals ────────────────────────────────────────────────────────────────
+
+export async function fetchApprovals(
+  status?: "pending" | "approved" | "rejected"
+): Promise<{ requests: ApprovalRequest[] }> {
+  const url = status ? `${BASE}/approvals?status=${status}` : `${BASE}/approvals`;
+  const res = await fetch(url, { cache: "no-store" });
+  return handleResponse<{ requests: ApprovalRequest[] }>(res);
+}
+
+export async function fetchApproval(token: string): Promise<ApprovalRequest> {
+  const res = await fetch(`${BASE}/approvals/${encodeURIComponent(token)}`, {
+    cache: "no-store",
+  });
+  return handleResponse<ApprovalRequest>(res);
+}
+
+export async function decideApproval(
+  token: string,
+  decision: "approved" | "rejected",
+  note?: string
+): Promise<ApprovalRequest> {
+  const res = await fetch(
+    `${BASE}/approvals/${encodeURIComponent(token)}/decide`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ decision, note: note ?? null }),
+    }
+  );
+  return handleResponse<ApprovalRequest>(res);
+}
+
+export async function fetchApprovers(): Promise<{ approvers: Approver[] }> {
+  const res = await fetch(`${BASE}/approvers`, { cache: "no-store" });
+  return handleResponse<{ approvers: Approver[] }>(res);
+}
+
+// ─── Payments ────────────────────────────────────────────────────────────────
+
+export async function fetchPaymentSchedule(): Promise<PaymentSchedule> {
+  const res = await fetch(`${BASE}/payments/schedule`, { cache: "no-store" });
+  return handleResponse<PaymentSchedule>(res);
+}
+
+export function bankFileUrl(): string {
+  return `${BASE}/payments/bank-file.csv`;
+}
+
+export async function submitPayments(): Promise<PaymentSubmitResponse> {
+  const res = await fetch(`${BASE}/payments/submit`, { method: "POST" });
+  return handleResponse<PaymentSubmitResponse>(res);
 }

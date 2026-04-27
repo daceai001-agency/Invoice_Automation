@@ -33,5 +33,5 @@ frontend/out/
 frontend/.env.local
 
 # Runtime data (demo persistence — reset with `rm -rf data/ archive/`)
-data/
-archive/
+/data/
+/archive/
