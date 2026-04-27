@@ -130,3 +130,65 @@ def test_request_does_not_loop_on_repeated_401(config, storage_with_fresh_tokens
     client = QBOClient(config, storage_with_fresh_tokens)
     with pytest.raises(QBOAuthError):
         client._request("GET", "companyinfo/RID")
+
+
+# ---------------------------------------------------------------------------
+# Task 10: get_company_info, get_vendor, find_vendor
+# ---------------------------------------------------------------------------
+
+@responses.activate
+def test_get_company_info(config, storage_with_fresh_tokens):
+    responses.add(
+        responses.GET,
+        "https://sandbox-quickbooks.api.intuit.com/v3/company/RID/companyinfo/RID",
+        json={"CompanyInfo": {"Id": "RID", "SyncToken": "0", "CompanyName": "Sandbox Co"}},
+        status=200,
+    )
+    info = QBOClient(config, storage_with_fresh_tokens).get_company_info()
+    assert info.company_name == "Sandbox Co"
+
+@responses.activate
+def test_get_vendor(config, storage_with_fresh_tokens):
+    responses.add(
+        responses.GET,
+        "https://sandbox-quickbooks.api.intuit.com/v3/company/RID/vendor/42",
+        json={"Vendor": {"Id": "42", "SyncToken": "0", "DisplayName": "Acme", "Active": True}},
+        status=200,
+    )
+    v = QBOClient(config, storage_with_fresh_tokens).get_vendor("42")
+    assert v.display_name == "Acme"
+
+@responses.activate
+def test_find_vendor_returns_match(config, storage_with_fresh_tokens):
+    responses.add(
+        responses.GET,
+        "https://sandbox-quickbooks.api.intuit.com/v3/company/RID/query",
+        json={"QueryResponse": {"Vendor": [{"Id": "1", "SyncToken": "0", "DisplayName": "Acme", "Active": True}]}},
+        status=200,
+    )
+    v = QBOClient(config, storage_with_fresh_tokens).find_vendor("Acme")
+    assert v is not None and v.display_name == "Acme"
+    # Verify the query string
+    assert "select%20%2A%20from%20Vendor%20where%20DisplayName%20%3D%20%27Acme%27" in responses.calls[0].request.url
+
+@responses.activate
+def test_find_vendor_returns_none(config, storage_with_fresh_tokens):
+    responses.add(
+        responses.GET,
+        "https://sandbox-quickbooks.api.intuit.com/v3/company/RID/query",
+        json={"QueryResponse": {}},
+        status=200,
+    )
+    assert QBOClient(config, storage_with_fresh_tokens).find_vendor("Nope") is None
+
+@responses.activate
+def test_find_vendor_escapes_single_quotes(config, storage_with_fresh_tokens):
+    responses.add(
+        responses.GET,
+        "https://sandbox-quickbooks.api.intuit.com/v3/company/RID/query",
+        json={"QueryResponse": {}},
+        status=200,
+    )
+    QBOClient(config, storage_with_fresh_tokens).find_vendor("O'Brien")
+    # Doubled single-quote in query (URL-encoded as %27%27)
+    assert "O%27%27Brien" in responses.calls[0].request.url

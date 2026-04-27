@@ -1,5 +1,7 @@
 # src/invoice_automation/qbo_client.py
 from __future__ import annotations
+import json
+import urllib.parse
 import requests
 from invoice_automation.config import QBOConfig, TOKEN_URL
 from invoice_automation.tokens import TokenStorage, TokenBundle
@@ -7,6 +9,9 @@ from invoice_automation.exceptions import (
     QBOError, QBOAuthError, QBONotFoundError, QBOValidationError,
     QBORateLimitError, QBOServerError,
 )
+from invoice_automation.models import CompanyInfo, Vendor, Account, Bill, Attachable
+from datetime import date
+from decimal import Decimal
 
 
 class QBOClient:
@@ -88,3 +93,30 @@ class QBOClient:
         if 500 <= resp.status_code < 600:
             raise QBOServerError(f"Server error: {resp.status_code}", status_code=resp.status_code, response_body=body)
         raise QBOError(f"Unexpected status {resp.status_code}", status_code=resp.status_code, response_body=body)
+
+    # ------------------------------------------------------------------
+    # Task 10: read methods
+    # ------------------------------------------------------------------
+
+    def get_company_info(self) -> CompanyInfo:
+        body = self._request("GET", f"companyinfo/{self._tokens.realm_id}")
+        return CompanyInfo.model_validate(body["CompanyInfo"])
+
+    def get_vendor(self, vendor_id: str) -> Vendor:
+        body = self._request("GET", f"vendor/{vendor_id}")
+        return Vendor.model_validate(body["Vendor"])
+
+    def _query(self, qql: str) -> dict:
+        """Send a QBO query using %20-encoded spaces (QBO spec requirement)."""
+        encoded = urllib.parse.quote(qql, safe="")
+        return self._request("GET", f"query?query={encoded}")
+
+    def find_vendor(self, display_name: str, *, active_only: bool = True) -> Vendor | None:
+        escaped = display_name.replace("'", "''")
+        where = f"DisplayName = '{escaped}'"
+        if active_only:
+            where += " and Active = true"
+        qql = f"select * from Vendor where {where} maxresults 1"
+        body = self._query(qql)
+        rows = body.get("QueryResponse", {}).get("Vendor", [])
+        return Vendor.model_validate(rows[0]) if rows else None
