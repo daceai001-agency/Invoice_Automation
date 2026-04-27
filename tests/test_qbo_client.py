@@ -315,3 +315,38 @@ def test_list_unpaid_bills(config, storage_with_fresh_tokens):
     )
     bills = QBOClient(config, storage_with_fresh_tokens).list_unpaid_bills()
     assert len(bills) == 1 and bills[0].balance == Decimal("100")
+
+
+# ---------------------------------------------------------------------------
+# Task 13: upload_attachment
+# ---------------------------------------------------------------------------
+
+@responses.activate
+def test_upload_attachment_builds_multipart(config, storage_with_fresh_tokens):
+    responses.add(
+        responses.POST,
+        "https://sandbox-quickbooks.api.intuit.com/v3/company/RID/upload",
+        json={"AttachableResponse": [{"Attachable": {
+            "Id": "9", "FileName": "test.pdf", "ContentType": "application/pdf",
+            "AttachableRef": [{"EntityRef": {"type": "Bill", "value": "100"}}],
+        }}]},
+        status=200,
+    )
+    pdf_bytes = b"%PDF-1.4\n...fake..."
+    a = QBOClient(config, storage_with_fresh_tokens).upload_attachment(
+        file_bytes=pdf_bytes, filename="test.pdf",
+        content_type="application/pdf", attach_to=("Bill", "100"),
+    )
+    assert a.id == "9"
+    assert a.attached_entity == ("Bill", "100")
+
+    body_bytes = responses.calls[0].request.body
+    body_text = body_bytes.decode("latin-1")  # tolerate binary in PDF bytes
+    assert 'name="file_metadata_01"' in body_text
+    assert 'name="file_content_01"' in body_text
+    assert "Content-Type: application/json" in body_text
+    assert "Content-Type: application/pdf" in body_text
+    assert '"FileName": "test.pdf"' in body_text
+    assert '"AttachableRef"' in body_text
+    assert '"type": "Bill"' in body_text
+    assert '"value": "100"' in body_text

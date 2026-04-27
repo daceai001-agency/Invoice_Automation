@@ -172,3 +172,29 @@ class QBOClient:
         body = self._query(qql)
         rows = body.get("QueryResponse", {}).get("Bill", [])
         return [Bill.model_validate(r) for r in rows]
+
+    # ------------------------------------------------------------------
+    # Task 13: upload_attachment
+    # ------------------------------------------------------------------
+
+    def upload_attachment(
+        self,
+        file_bytes: bytes,
+        filename: str,
+        content_type: str = "application/pdf",
+        attach_to: tuple[str, str] | None = None,
+    ) -> Attachable:
+        metadata: dict = {"FileName": filename, "ContentType": content_type}
+        if attach_to is not None:
+            entity_type, entity_id = attach_to
+            metadata["AttachableRef"] = [{"EntityRef": {"type": entity_type, "value": entity_id}}]
+
+        files = [
+            ("file_metadata_01", ("metadata.json", json.dumps(metadata), "application/json")),
+            ("file_content_01", (filename, file_bytes, content_type)),
+        ]
+        body = self._request("POST", "upload", files=files)
+        wrapped = body.get("AttachableResponse", [])
+        if not wrapped:
+            raise QBOError("Empty AttachableResponse from /upload", response_body=body)
+        return Attachable.model_validate(wrapped[0]["Attachable"])
