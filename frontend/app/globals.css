@@ -163,6 +163,11 @@ body {
   padding: 0 0 2px 0;
 }
 
+/* Dashboard Run CTA card */
+.run-cta-card:hover {
+  background-color: var(--paper-deep) !important;
+}
+
 /* DACE Footer */
 .dace-footer {
   margin-top: 6rem;

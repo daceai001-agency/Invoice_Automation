@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { fetchInbox, fetchPostedBills } from "@/lib/api";
 import { Header } from "@/components/Header";
 import { NavLinks } from "@/components/NavLinks";
@@ -93,6 +94,53 @@ export default async function DashboardPage() {
 
       {/* ─── Nav links ───────────────────────────────────────────────── */}
       <NavLinks />
+
+      {/* ─── Live Demo CTA ────────────────────────────────────────────── */}
+      <div style={{ padding: "2rem 2rem 0" }}>
+        <Link
+          href="/run"
+          style={{
+            display: "block",
+            padding: "2rem 2.5rem",
+            border: "2px solid var(--oxblood)",
+            textAlign: "center",
+            textDecoration: "none",
+            background: "transparent",
+            transition: "background-color 0.15s ease",
+            marginBottom: "0.5rem",
+          }}
+          className="run-cta-card"
+        >
+          <p
+            className="tracking-eyebrow"
+            style={{ color: "var(--ink-faint)", marginBottom: "0.5rem" }}
+          >
+            ▶ live demo
+          </p>
+          <h2
+            style={{
+              fontFamily: "var(--font-fraunces), Georgia, serif",
+              fontWeight: 700,
+              fontSize: "1.75rem",
+              color: "var(--oxblood)",
+              letterSpacing: "-0.01em",
+              marginBottom: "0.625rem",
+            }}
+          >
+            Watch a live automation run
+          </h2>
+          <p
+            style={{
+              fontFamily: "var(--font-source-serif), Georgia, serif",
+              fontStyle: "italic",
+              color: "var(--ink-muted)",
+              fontSize: "0.9rem",
+            }}
+          >
+            Three invoices, processed end to end in under a minute.
+          </p>
+        </Link>
+      </div>
 
       {/* ─── Stats row ────────────────────────────────────────────────── */}
       <section
