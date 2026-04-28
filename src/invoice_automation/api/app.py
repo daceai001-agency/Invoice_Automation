@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from invoice_automation.api.routes import inbox, extract, post, qbo, files
-from invoice_automation.api.routes import audit, archive, approvals, payments
+from invoice_automation.api.routes import audit, archive, approvals, payments, run
 
 # Re-export singletons from deps so callers can do:
 #   from invoice_automation.api.app import get_qbo_client, get_extractor
@@ -45,3 +45,4 @@ app.include_router(audit.router)
 app.include_router(archive.router)
 app.include_router(approvals.router)
 app.include_router(payments.router)
+app.include_router(run.router)
