@@ -170,3 +170,23 @@ export async function submitPayments(): Promise<PaymentSubmitResponse> {
   const res = await fetch(`${BASE}/payments/submit`, { method: "POST" });
   return handleResponse<PaymentSubmitResponse>(res);
 }
+
+// ─── Cinema run ───────────────────────────────────────────────────────────────
+
+export interface SampledInvoice {
+  filename: string;
+  vendor_hint: string;
+  total_hint: string;
+}
+
+export interface SampleInvoicesResponse {
+  invoices: SampledInvoice[];
+  available: boolean;
+}
+
+export async function fetchSampleInvoices(n = 3): Promise<SampleInvoicesResponse> {
+  const res = await fetch(`${BASE}/run/sample-invoices?n=${n}`, {
+    cache: "no-store",
+  });
+  return handleResponse<SampleInvoicesResponse>(res);
+}

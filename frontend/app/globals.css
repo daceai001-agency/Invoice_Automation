@@ -163,6 +163,37 @@ body {
   padding: 0 0 2px 0;
 }
 
+/* DACE Footer */
+.dace-footer {
+  margin-top: 6rem;
+  border-top: 1px solid var(--rule);
+  padding-top: 1.5rem;
+  padding-bottom: 2rem;
+  text-align: center;
+  font-size: 0.6875rem;
+  color: var(--ink-faint);
+  font-style: italic;
+  font-family: var(--font-source-serif), Georgia, serif;
+}
+.dace-footer__wordmark {
+  font-style: normal;
+  font-family: var(--font-fraunces), Georgia, serif;
+  letter-spacing: 0.15em;
+  color: var(--oxblood);
+  font-weight: 700;
+}
+.dace-footer__sep {
+  margin: 0 0.75rem;
+}
+.dace-footer__email {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+.dace-footer__email:hover {
+  color: var(--oxblood);
+}
+
 /* Postage-frame image wrapper */
 .postage-frame {
   border: 1px solid var(--ink-faint);

@@ -16,8 +16,32 @@ export function Header({ dateLabel }: HeaderProps) {
       <div style={{ borderTop: "1px solid var(--rule)", marginBottom: 24 }} />
 
       <div className="relative flex items-start justify-between px-8 pb-6">
-        {/* Left spacer to balance the right date label */}
-        <div className="hidden sm:block w-48" />
+        {/* Left: DACE publisher's mark */}
+        <div
+          className="hidden sm:flex flex-col items-start justify-start w-48 pt-1"
+          style={{ gap: "2px" }}
+        >
+          <span
+            style={{
+              fontFamily: "var(--font-fraunces), Georgia, serif",
+              fontWeight: 700,
+              fontSize: "0.75rem",
+              color: "var(--oxblood)",
+              letterSpacing: "0.15em",
+            }}
+          >
+            D · A · C · E
+          </span>
+          <span
+            className="tracking-eyebrow"
+            style={{
+              color: "var(--ink-faint)",
+              fontSize: "0.5rem",
+            }}
+          >
+            Finance Automation
+          </span>
+        </div>
 
         {/* Center: masthead */}
         <div className="flex-1 text-center">

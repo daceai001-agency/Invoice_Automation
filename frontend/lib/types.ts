@@ -51,6 +51,12 @@ export interface PostResponse {
   vendor_id: string;
   attachment_id: string;
   sandbox_url: string;
+  // Filing + approval fields (may be null if filing/approval failed)
+  archive_path: string | null;
+  sha1: string | null;
+  approval_request_id: string | null;
+  approver_email: string | null;
+  approver_name: string | null;
 }
 
 // ─── /api/qbo/* ──────────────────────────────────────────────────────────────

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Fraunces, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
+import { DaceFooter } from "@/components/DaceFooter";
 
 const fraunces = Fraunces({
   subsets: ["latin"],
@@ -19,8 +20,8 @@ const sourceSerif = Source_Serif_4({
 });
 
 export const metadata: Metadata = {
-  title: "The Ledger — Invoice Automation",
-  description: "Vendor invoices, automatically processed and posted.",
+  title: "DACE · The Ledger",
+  description: "Finance automation by DACE.",
 };
 
 export default function RootLayout({
@@ -33,7 +34,10 @@ export default function RootLayout({
       lang="en"
       className={`${fraunces.variable} ${sourceSerif.variable} h-full`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {children}
+        <DaceFooter />
+      </body>
     </html>
   );
 }
